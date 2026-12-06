@@ -1,0 +1,70 @@
+name: pmu
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang: bsv
+identity:
+  slug: pmu-tapeout-bsv
+  display_name: Power management unit
+  summary: Multi-domain power sequencer with isolation, retention, wakeup, NMI fault aggregation and KEY write lock.
+  category: peripheral
+  subcategories:
+  - pmu
+  - power
+  ip_family: pmu
+  integration_profile:
+  - apb4-slave
+  maturity: simulated
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 8
+    dw: 32
+  irq:
+  - name: irq
+    kind: level
+params:
+  domains:
+    type: int
+    default: 4
+    range:
+    - 1
+    - 16
+features:
+  retention:
+    type: bool
+    default: false
+  wakeup:
+    type: bool
+    default: true
+  lock:
+    type: bool
+    default: false
+test:
+  unused:
+  - irq_clr
+  - irq_set
+  - key
+  extra:
+  - domains: 4
+    retention: true
+    wakeup: true
+    lock: true
+emit:
+- kind: bsv
+  package: Pmu
+  module: mkPmu
+  config_type: PmuCfg
+  interface: PmuIfc
+  ctrl: regs
+  pins:
+  - name: pins
+    type: PmuPins
+    targs:
+    - domains
+- kind: verilog-flat
+  bus: apb4
+deps:
+  hwcore: ^0.1
+  amba: ^0.1

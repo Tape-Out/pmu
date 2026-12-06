@@ -1,0 +1,101 @@
+ip: pmu
+contract: { aw: 8, dw: 32 }
+base: 0x1000B000
+size: 0x100
+params: [domains]
+regs:
+  - name: pwr_req
+    offset: 0x00
+    desc: power request per domain (domain 0 resets on)
+    fields: [ { name: val, width: domains, sw: rw, hw: rw, reset: 1 } ]
+  - name: pwr_sts
+    offset: 0x04
+    desc: power status and sequencer busy
+    fields:
+      - { name: pwr_on, bits: "15:0", sw: r, hw: w, volatile: true }
+      - { name: busy, bits: "31:31", sw: r, hw: w, volatile: true }
+  - name: seq_cfg
+    offset: 0x08
+    desc: sequencer wait cycles and handshake enable
+    fields:
+      - { name: iso_wait, bits: "7:0", sw: rw, hw: r, reset: 2 }
+      - { name: pwr_wait, bits: "15:8", sw: rw, hw: r, reset: 2 }
+      - { name: ack_en, bits: "16:16", sw: rw, hw: r, reset: 0 }
+  - name: ret_en
+    offset: 0x0C
+    desc: retention enable per domain when powered down
+    feature: retention
+    fields: [ { name: val, width: domains, sw: rw, hw: r, reset: 0 } ]
+  - name: wake_en
+    offset: 0x10
+    desc: wakeup source enable mask
+    feature: wakeup
+    fields: [ { name: val, bits: "7:0", sw: rw, hw: r, reset: 0 } ]
+  - name: wake_sts
+    offset: 0x14
+    desc: wakeup source status, write 1 to clear
+    feature: wakeup
+    fields: [ { name: val, bits: "7:0", sw: rw, onwrite: woclr, hw: r, hwset: true, stickybit: true, reset: 0 } ]
+  - name: wake_dom
+    offset: 0x18
+    desc: domains to wake up on wakeup event
+    feature: wakeup
+    fields: [ { name: val, width: domains, sw: rw, hw: r, reset: 0 } ]
+  - name: nmi_sts
+    offset: 0x1C
+    desc: NMI fault status (W1C) and enable mask
+    fields:
+      - { name: fault, bits: "3:0", sw: rw, onwrite: woclr, hw: r, hwset: true, stickybit: true, reset: 0 }
+      - { name: nmi_en, bits: "19:16", sw: rw, hw: r, reset: 15 }
+  - name: irq_raw
+    offset: 0x20
+    desc: raw interrupt status
+    fields:
+      - { name: val, bits: "2:0", sw: r, hw: w, volatile: true }
+  - name: irq_en
+    offset: 0x24
+    desc: interrupt enable mask
+    fields:
+      - { name: val, bits: "2:0", sw: rw, hw: r, reset: 0 }
+  - name: irq_sts
+    offset: 0x28
+    desc: masked interrupt status
+    fields:
+      - { name: val, bits: "2:0", sw: r, hw: w, volatile: true }
+  - name: irq_clr
+    offset: 0x2C
+    desc: write 1 to clear interrupt status
+    fields:
+      - { name: val, bits: "2:0", sw: w, hw: r, reset: 0 }
+  - name: irq_set
+    offset: 0x30
+    desc: write 1 to inject software interrupt
+    fields:
+      - { name: val, bits: "2:0", sw: w, hw: r, reset: 0 }
+  - name: key
+    offset: 0x34
+    desc: write lock key (0x504D554B unlocks)
+    feature: lock
+    fields:
+      - { name: val, width: 32, sw: w, hw: r, reset: 0 }
+  - name: lock_sts
+    offset: 0x38
+    desc: write lock status
+    feature: lock
+    fields:
+      - { name: locked, bits: "0:0", sw: r, hw: w, volatile: true }
+  - name: arch_id
+    offset: 0xF4
+    desc: architecture identifier
+    fields:
+      - { name: val, width: 32, sw: r, hw: w, volatile: true }
+  - name: cap
+    offset: 0xF8
+    desc: hardware capability mask
+    fields:
+      - { name: val, width: 32, sw: r, hw: w, volatile: true }
+  - name: version
+    offset: 0xFC
+    desc: IP revision identifier
+    fields:
+      - { name: val, width: 32, sw: r, hw: w, volatile: true }
